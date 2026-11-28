@@ -81,7 +81,7 @@ let then_plan (a : bot) (b : bot) (t : int) : bot =
 
 let make_pro ?(ticks : int = 100) ?(budget : float = 0.4) ?(margin : float = 1.0)
     ?(seq : bool = false) ?(multi : bool = false)
-    ?(switch : int = 40) ?(wide : bool = false) () : bot =
+    ?(switch : int = 40) ?(wide : bool = false) ?(rush : bool = false) () : bot =
   let tbl : (string, game) Hashtbl.t = Hashtbl.create 8192 in
   let last : string ref = ref "my-bot" in
   let basic = make ~ticks () in
@@ -93,7 +93,8 @@ let make_pro ?(ticks : int = 100) ?(budget : float = 0.4) ?(margin : float = 1.0
       let g = fork v in
       let guess = guess_model v in
       let models =
-        if wide then
+        if rush then [ guess; Bot.my_bot; light_rush; heavy_rush; ranged_rush ]
+        else if wide then
           [ guess; Bot.my_bot; Policies.light_flood; Policies.heavy_turtle; Policies.ranged_line ]
         else if guess == Bot.my_bot then [ Bot.my_bot ]
         else [ guess; Bot.my_bot ] in
